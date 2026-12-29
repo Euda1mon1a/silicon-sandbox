@@ -11,8 +11,18 @@ Apple Silicon native AI agent sandbox and orchestration platform. Runs entirely 
 
 ```bash
 pip install silicon-sandbox          # Engine + SDK
-pip install silicon-sandbox[mcp]     # + MCP server for Claude Code / Cursor
+pip install 'silicon-sandbox[mcp]'     # + MCP server for Claude Code / Cursor
 ```
+
+For a command-line install with uv, use `uv tool install 'silicon-sandbox[mcp]'`.
+To upgrade an existing uv install with MCP, use
+`uv tool install 'silicon-sandbox[mcp]@latest'`.
+
+Starting in 0.5.1, `silicon-sandbox --version` and `silicon-sandbox-mcp --version`
+print the installed package version without starting a server. On older versions,
+check the distribution with `uv tool list` or `python -m pip show silicon-sandbox`.
+The Python SDK, engine, health response and OpenAPI document all report the
+unified distribution version. Restart an existing service after upgrading it.
 
 Or run from source:
 
@@ -69,7 +79,7 @@ silicon-sandbox
 # Engine running on http://127.0.0.1:8093
 
 # Start the MCP server (optional, for Claude Code / Cursor)
-pip install silicon-sandbox[mcp]
+pip install 'silicon-sandbox[mcp]'
 silicon-sandbox-mcp
 # MCP server running on http://127.0.0.1:8100
 ```
@@ -128,7 +138,7 @@ with Session.create() as session:
 ### MCP Tools (Claude Code / Cursor / AI Agents)
 
 ```bash
-pip install silicon-sandbox[mcp]
+pip install 'silicon-sandbox[mcp]'
 silicon-sandbox-mcp  # Starts on http://127.0.0.1:8100
 ```
 
@@ -218,6 +228,22 @@ The orchestrator's model router supports any OpenAI-compatible endpoint for loca
 .venv/bin/python3 -m pytest tests/ -v
 # 246 tests across 8 modules
 ```
+
+### Python release checks
+
+Build the committed revision with Python 3.12 or newer and uv. Use a new
+output directory each time. The builder exports HEAD, removes local owner
+and group information from the source archive, checks every file hash and
+builds the wheel from that archive.
+
+```sh
+python3 scripts/build-release.py dist
+uv run --no-project --isolated --with ./dist/silicon_sandbox-*-py3-none-any.whl python -I tests/check_distribution.py
+```
+
+Repeat the check with `--with mcp` before `python` to cover the optional
+server. The checks exercise the installed package in isolation from the
+separate development trees under `sdk/` and `sandbox-engine/`.
 
 ## Project Structure
 

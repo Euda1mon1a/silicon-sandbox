@@ -10,6 +10,8 @@ from typing import Optional
 
 from pydantic import BaseModel, Field
 
+from . import __version__
+
 
 class SandboxTier(str, enum.Enum):
     A = "A"  # Seatbelt (macOS sandbox-exec)
@@ -68,7 +70,7 @@ class SandboxInfo(BaseModel):
 
 class HealthResponse(BaseModel):
     status: str = "ok"
-    version: str = "0.4.0"
+    version: str = __version__
     sandbox_exec_available: bool = False
     virtualization_available: bool = False
     active_sandboxes: int = 0

@@ -1,5 +1,5 @@
 """Allow running with `python -m sandbox_engine`."""
 
-from .server import main
+from .cli import main
 
 main()
