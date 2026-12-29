@@ -70,15 +70,16 @@ def build(output: Path) -> None:
             version = tomllib.load(manifest)["project"]["version"]
         base = f"silicon_sandbox-{version}"
         env = dict(os.environ, SOURCE_DATE_EPOCH=str(EPOCH))
+        # Wheel entries inherit the building process file mode on POSIX.
         command = ["uv", "build", "--no-sources", "--no-create-gitignore"]
         subprocess.run([*command, "--sdist", "-o", work / "raw"], cwd=source,
-                       env=env, check=True)
+                       env=env, check=True, umask=0o022)
         dist = work / "dist"
         dist.mkdir()
         name = f"{base}.tar.gz"
         portable_archive(work / "raw" / name, dist / name)
         subprocess.run([*command, "--wheel", dist / name, "-o", dist], cwd=work,
-                       env=env, check=True)
+                       env=env, check=True, umask=0o022)
         if set(dist.iterdir()) != {dist / name, dist / f"{base}-py3-none-any.whl"}:
             raise ValueError("Expected one wheel and one source archive")
         shutil.copytree(dist, output)
