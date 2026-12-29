@@ -41,8 +41,9 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-mcp = ["mcp>=1.0"]
-all = ["mcp>=1.0"]
+# Streamable HTTP starts in 1.8. The FastMCP interface was replaced in 2.x.
+mcp = ["mcp>=1.8,<2"]
+all = ["mcp>=1.8,<2"]
 
 [project.urls]
 Homepage = "https://github.com/Euda1mon1a/silicon-sandbox"

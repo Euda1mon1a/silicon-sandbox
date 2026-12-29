@@ -7,7 +7,7 @@ import sys
 import unittest
 from unittest.mock import patch
 
-from fastapi.testclient import TestClient
+import httpx
 
 import sandbox_engine
 from sandbox_engine import cli, server
@@ -15,7 +15,7 @@ from sandbox_engine.models import HealthResponse
 import silicon_sandbox
 
 
-class DistributionTests(unittest.TestCase):
+class DistributionTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
         self.dist = metadata.distribution("silicon-sandbox")
 
@@ -24,12 +24,13 @@ class DistributionTests(unittest.TestCase):
         self.assertEqual(sandbox_engine.__version__, self.dist.version)
         self.assertEqual(HealthResponse().version, self.dist.version)
 
-    def test_service_metadata(self):
-        # Exercise the HTTP routes in-process, without the lifespan startup.
-        client = TestClient(server.app)
-        self.addCleanup(client.close)
-        self.assertEqual(client.get("/health").json()["version"], self.dist.version)
-        self.assertEqual(client.get("/openapi.json").json()["info"]["version"], self.dist.version)
+    async def test_service_metadata(self):
+        transport = httpx.ASGITransport(app=server.app)
+        async with httpx.AsyncClient(transport=transport, base_url="http://testserver") as client:
+            health = await client.get("/health")
+            schema = await client.get("/openapi.json")
+        self.assertEqual(health.json()["version"], self.dist.version)
+        self.assertEqual(schema.json()["info"]["version"], self.dist.version)
 
     def test_console_versions(self):
         entries = {ep.name: ep for ep in self.dist.entry_points if ep.group == "console_scripts"}
@@ -52,7 +53,9 @@ class DistributionTests(unittest.TestCase):
                 with self.assertRaisesRegex(SystemExit, r"silicon-sandbox\[mcp\]"):
                     cli.mcp_main()
                 return
-            with patch("silicon_sandbox_mcp.server.main") as start:
+            from silicon_sandbox_mcp import server as mcp_server
+
+            with patch.object(mcp_server, "main") as start:
                 cli.mcp_main()
                 start.assert_called_once_with()
 

@@ -241,8 +241,8 @@ python3 scripts/build-release.py dist
 uv run --no-project --isolated --with ./dist/silicon_sandbox-*-py3-none-any.whl python -I tests/check_distribution.py
 ```
 
-Repeat the check with `--with mcp` before `python` to cover the optional
-server. The checks exercise the installed package in isolation from the
+Repeat the check with `--with 'silicon-sandbox[mcp]'` before `python` to
+cover the optional server and its dependency constraints. The checks exercise the installed package in isolation from the
 separate development trees under `sdk/` and `sandbox-engine/`.
 
 ## Project Structure
