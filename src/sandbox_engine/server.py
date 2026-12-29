@@ -21,7 +21,7 @@ from fastapi.responses import JSONResponse, PlainTextResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sse_starlette.sse import EventSourceResponse
 
-from . import seatbelt, native, microvm
+from . import __version__, seatbelt, native, microvm
 from .models import (
     CreateSandboxRequest,
     CreateSessionRequest,
@@ -224,7 +224,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(
     title="SiliconSandbox Engine",
-    version="0.4.0",
+    version=__version__,
     lifespan=lifespan,
 )
 
@@ -577,7 +577,6 @@ async def health():
     metrics = _monitor.get_metrics()
     return HealthResponse(
         status="ok",
-        version="0.4.0",
         sandbox_exec_available=seatbelt.is_available(),
         virtualization_available=microvm.is_available(),
         active_sandboxes=metrics.active_sandboxes,
