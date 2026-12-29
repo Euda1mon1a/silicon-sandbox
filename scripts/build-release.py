@@ -42,7 +42,8 @@ def portable_archive(original: Path, destination: Path) -> None:
                 for item in src:
                     if Path(item.name).is_absolute() or ".." in Path(item.name).parts:
                         raise ValueError("Unexpected path in source distribution")
-                    clean = item.replace(uid=0, gid=0, uname="", gname="", mtime=EPOCH)
+                    mode = 0o755 if item.isdir() or item.mode & 0o111 else 0o644
+                    clean = item.replace(uid=0, gid=0, uname="", gname="", mtime=EPOCH, mode=mode)
                     clean.pax_headers = {}
                     if item.isdir():
                         dst.addfile(clean)
